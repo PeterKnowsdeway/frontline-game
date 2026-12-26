@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "mods": [
+    {
+      "id": "orchard_raid",
+      "name": "Orchard Raid",
+      "author": "Frontline RTS",
+      "summary": "Small, quick fights over two orchards. Grenades fly often, and the side with more ground is resupplied.",
+      "maps": 1,
+      "script": true,
+      "bytes": 2302,
+      "sha256": "934592b11a95d881a7db2fd1f464e814e7d87a97a19d35f5d118173b0fe5b5ce"
+    }
+  ]
+}

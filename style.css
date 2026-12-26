@@ -1,0 +1,106 @@
+/* The game's website (META-023): field olive, bone lettering and the
+   orange of the title painting's fires. One look by day and by night. */
+@font-face { font-family: "Stardos Stencil"; src: url("stencil.ttf"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("condensed.ttf"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --ground: #23271d;
+  --lit: #333a29;
+  --card: #1a1d15;
+  --ink: #efe9d9;
+  --soft: #c0bda6;
+  --line: #4b533d;
+  --fire: #f59a4a;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+a { color: var(--fire); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+img { max-width: 100%; height: auto; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+.band { padding: clamp(32px, 5vw, 76px) max(5vw, 16px, calc((100vw - 1240px) / 2)); }
+.lit { background: var(--lit); }
+.units { padding-block: 26px; }
+.units:has(+ .lit) { padding-bottom: 64px; }
+.wide { max-width: 68ch; }
+.small { color: var(--soft); font-size: 15px; }
+
+h1, .name { font-family: "Stardos Stencil", Impact, serif; font-weight: 700; }
+h1 { margin: 0 0 14px; font-size: clamp(36px, 5.2vw, 60px); line-height: 1.04; text-wrap: balance; }
+h2, h3, th, nav, .key, .maps b { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; }
+h2 { margin: 0 0 18px; font-size: clamp(29px, 3.4vw, 42px); line-height: 1.1; }
+h3 { margin: 0 0 6px; font-size: 25px; line-height: 1.15; }
+p { margin: 0 0 14px; }
+
+header.band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; padding-block: 12px; background: var(--card); }
+.name { font-size: 27px; color: var(--ink); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 20px; }
+nav a { padding: 9px 0; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; }
+nav a:hover, nav a[aria-current] { border-color: var(--fire); }
+.tabs { margin-bottom: 26px; }
+
+.hero { min-height: min(76vh, 780px); display: flex; align-items: center; background: linear-gradient(90deg, #0d1014e0 0%, #0d101499 38%, #0d101400 66%), #0d1014 url("hero.jpg") 60% 15% / cover; }
+.hero div { max-width: 540px; }
+.hero p { font-size: 19px; }
+.keys { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 26px; }
+.key { display: inline-block; padding: 10px 24px; background: var(--fire); color: #1d1206; font-size: 22px; text-decoration: none; }
+.key:hover { background: var(--ink); }
+
+.points, .armies, .maps, .ways { display: grid; gap: 28px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.points + h2 { margin-top: 56px; }
+.points p, .ways p { margin: 0; color: var(--soft); }
+.points span { color: var(--soft); }
+.armies { gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.armies a { display: block; height: 100%; padding: 22px 24px; background: var(--card); color: var(--ink); text-decoration: none; }
+.armies a:hover { background: #11130d; }
+.armies h3 { color: var(--fire); font-size: 29px; }
+.armies p:last-child { margin: 0; }
+.maps { gap: 26px 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); margin-top: 26px; }
+.maps img { display: block; width: 100%; }
+.maps b { display: block; margin-top: 8px; font-size: 22px; line-height: 1.2; }
+.maps span { color: var(--soft); font-size: 15px; }
+.get { background: var(--fire); color: #1d1206; }
+.get .ways p { color: inherit; margin-bottom: 14px; }
+.get .key { background: #1d1206; color: var(--ink); }
+
+table { width: 100%; border-collapse: collapse; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+thead th { padding: 0 14px 8px 0; color: var(--soft); font-size: 17px; text-align: left; }
+tbody th, td { padding: 11px 14px 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+tbody th { font-size: 21px; line-height: 1.2; min-width: 170px; }
+tbody small { display: block; margin-top: 3px; color: var(--soft); font: 14px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; }
+
+.manual { font-size: 16.5px; }
+.manual > p, .manual > ul { max-width: 72ch; }
+.manual h2 { margin-top: 48px; }
+.manual h3 { margin-top: 30px; }
+.manual ul { margin-bottom: 14px; padding-left: 20px; list-style: disc; }
+.manual pre { padding: 16px 18px; background: var(--card); overflow-x: auto; }
+.manual code { color: #ffd2a3; font-size: 0.92em; overflow-wrap: anywhere; }
+.manual pre code { overflow-wrap: normal; }
+.manual tbody td:first-child { width: 42%; }
+
+.trees { display: grid; gap: 34px 44px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); margin-top: 26px; }
+.trees h3 { color: var(--fire); }
+.trees li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+.trees span { color: var(--soft); }
+
+footer.band { padding-block: 28px; background: var(--card); color: var(--soft); font-size: 14.5px; }
+footer p { max-width: 90ch; margin: 0 0 6px; }
+
+@media (max-width: 860px) {
+  .hero { min-height: 0; align-items: flex-start; padding-bottom: 62vw; background: linear-gradient(180deg, #0d1014 52%, #0d101400 80%), #0d1014 url("hero.jpg") 78% 100% / auto 66vw no-repeat; }
+  thead { display: none; }
+  tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  tbody th { grid-column: 1 / -1; min-width: 0; padding: 0; border: 0; }
+  td { padding: 0; border: 0; }
+  .manual tbody tr { display: block; }
+  .manual tbody td:first-child { width: auto; }
+  td[data-l]::before { content: attr(data-l); display: block; color: var(--soft); font-size: 13.5px; }
+  td:nth-of-type(2) { grid-column: span 2; }
+  td:last-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

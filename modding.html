@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Frontline is an original real-time strategy game about squads, cover and supply lines on the battlefields of the 1940s.">
+<title>How to make a Frontline mod</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band"><a class="name" href="index.html">Frontline</a><nav><a href="index.html">The game</a><a href="units.html">Unit guide</a><a href="mods.html" aria-current="page">Mods</a></nav></header>
+<main>
+<section class="band manual">
+<h1>Mods, rule packs and scripts</h1>
+<p>A mod changes the game's numbers, adds maps, or runs a script beside a match.
+A rule pack is a mod that ships with the game. Pick one in the lobby under
+<strong>Rule packs</strong>; a match plays with one at most.</p>
+<h2>What is in a mod</h2>
+<pre><code class="language-text">orchard_raid/
+  mod.toml          who it is, and numbers to multiply
+  data/&lt;file&gt;.toml  changes to a data file
+  maps/&lt;name&gt;.toml  maps
+  script.rhai       a script
+</code></pre>
+<p>Only <code>mod.toml</code> is required. File and folder names under <code>data</code> and <code>maps</code> are
+lower-case letters, digits and underscores.</p>
+<pre><code class="language-toml">id = "orchard_raid"        # lower-case letters, digits, underscores; unique
+name = "Orchard Raid"
+author = "You"             # optional
+summary = "One or two sentences for the list in the lobby."
+
+[[scale]]
+file = "ordnance"          # a data file, without .toml
+path = "ability.munitions" # keys joined by dots; a list means every entry
+permille = 700             # 1000 is unchanged
+only = ["frag_grenade"]    # optional: just the entries with these ids
+</code></pre>
+<p>A <code>scale</code> multiplies every whole number at or below its path, rounded to the
+nearest. A number above zero stays at least 1. A path that matches nothing is
+an error.</p>
+<h3>Data</h3>
+<p>These files can change: <code>catalog</code> (units, weapons, combat rules), <code>base</code>
+(buildings, research, production), <code>ordnance</code> (abilities, artillery, mines),
+<code>battlefield</code> (features on the map), <code>lobby</code> (factions, doctrines, computer
+levels, the choices of each game rule) and <code>battle_sounds</code>. The comments in
+the game's own <code>data/&lt;file&gt;.toml</code> explain each value.</p>
+<p>Write only what is different:</p>
+<ul>
+<li>A table is merged key by key.</li>
+<li>A list whose entries have an <code>id</code> is matched by it. A known id changes that
+entry; a new one goes at the end.</li>
+<li>Any other value replaces the one in the game.</li>
+</ul>
+<p>Changes from <code>data/</code> come first, then each <code>scale</code> in order. The result goes
+through the same checks as the game's own files, so a unit that names a weapon
+nobody has is refused when you pick the mod, with the reason.</p>
+<h3>Maps</h3>
+<p>Maps use the format of <code>data/maps</code>, which the
+map editor reads and
+writes. While a mod is picked its maps come first
+in the lobby's map list, and the number of <code>[[spawn]]</code> entries sets the game
+size. See Map design.</p>
+<h2>Playing with others</h2>
+<p>Everyone in an online game needs the same copy of the mod. The lobby compares
+the contents, and a player without it, or with another version, is told so and
+cannot get ready. Nothing is downloaded from the host, but the lobby offers
+<strong>GET MODS</strong> to a player who lacks the mod. The game's own rule
+packs are the same for everyone. Ranked games never use mods.</p>
+<p>A saved game or replay remembers its mod the same way, and opens only while
+you have that version.</p>
+<h2>Scripts</h2>
+<p>A script is written in <a href="https://rhai.rs/book/">Rhai</a>, a small language that
+looks like Rust and JavaScript. It has one or both of these functions:</p>
+<pre><code class="language-rhai">fn on_start(battle) {            // once, when the match begins
+    this.waves = 0;              // `this` keeps your own values between calls
+}
+
+fn on_second(battle) {           // every second after that
+    if battle.seconds % 60 == 0 {
+        this.waves += 1;
+        battle.field("rifle_squad", 1, 0, 0, this.waves);
+    }
+}
+</code></pre>
+<p>Players are numbered from 0. Places are whole metres from the middle of the
+map, <code>x</code> to the east and <code>y</code> to the north. There are no fractions: <code>7 / 2</code>
+is 3. A closure such as <code>|x| x &gt; 2</code> sees only its own arguments, not the
+variables around it.</p>
+<h3>Reading the match</h3>
+<table><thead><tr><th>Call</th><th>Gives</th></tr></thead><tbody>
+<tr><td><code>battle.seconds</code></td><td>seconds since the match began</td></tr>
+<tr><td><code>battle.players</code></td><td>a list of player numbers</td></tr>
+<tr><td><code>battle.is_computer(player)</code></td><td>whether the computer plays them</td></tr>
+<tr><td><code>battle.side(player)</code></td><td>their team, 0 or 1</td></tr>
+<tr><td><code>battle.hq_x(player)</code>, <code>battle.hq_y(player)</code></td><td>where their headquarters started</td></tr>
+<tr><td><code>battle.spots</code></td><td>the capture points outside the bases, each with <code>name</code>, <code>x</code>, <code>y</code>, <code>owner</code> (-1 for nobody) and <code>supplied</code></td></tr>
+<tr><td><code>battle.points(player)</code></td><td>how many capture points they hold</td></tr>
+<tr><td><code>battle.manpower(player)</code>, <code>.munitions(player)</code>, <code>.fuel(player)</code></td><td>their bank</td></tr>
+<tr><td><code>battle.units(player)</code></td><td>their squads and vehicles, each with <code>owner</code>, <code>x</code>, <code>y</code>, <code>in_cover</code>, <code>suppressed</code> and <code>emplaced</code></td></tr>
+<tr><td><code>battle.units_near(player, x, y, metres)</code></td><td>how many of them are within that distance</td></tr>
+<tr><td><code>battle.random(n)</code></td><td>a random whole number from 0 to <code>n - 1</code>, the same for everyone in the match</td></tr>
+</tbody></table>
+<h3>Changing the match</h3>
+<table><thead><tr><th>Call</th><th>Does</th></tr></thead><tbody>
+<tr><td><code>battle.field(unit, player, x, y, count)</code></td><td>puts new units on the map; <code>unit</code> is an id in <code>data/catalog.toml</code></td></tr>
+<tr><td><code>battle.field_attack(unit, player, [x, y], [x, y], count)</code></td><td>the same, and they attack towards the second place</td></tr>
+<tr><td><code>battle.attack(player, x, y)</code></td><td>sends every unit of the player to attack a place</td></tr>
+<tr><td><code>battle.send(unit, x, y)</code></td><td>sends one entry of <code>battle.units</code> to attack a place</td></tr>
+<tr><td><code>battle.grant(player, manpower, munitions, fuel)</code></td><td>adds to a bank</td></tr>
+<tr><td><code>battle.message(text, seconds)</code></td><td>shows everyone a message, up to 30 seconds</td></tr>
+<tr><td><code>battle.set_flag(name)</code></td><td>sets a flag for a mission's triggers (missions only)</td></tr>
+</tbody></table>
+<p>What a script asks for happens on the match's next tick.</p>
+<h3>Running the whole match</h3>
+<p>With these a script makes a game mode of its own. <code>data/packs/wave_defence.rhai</code>
+is an example, described in Wave defence, and
+<code>data/packs/attack_and_defend.rhai</code> another: Attack and defend. <code>data/packs/moving_front.rhai</code>
+moves a front line over the map: Moving front line.</p>
+<table><thead><tr><th>Call</th><th>Does</th></tr></thead><tbody>
+<tr><td><code>battle.referee()</code></td><td>from now on only the script ends the match: tickets and lost squads no longer count</td></tr>
+<tr><td><code>battle.end(side)</code></td><td>ends the match with team 0 or 1 as the winner</td></tr>
+<tr><td><code>battle.rest(player)</code></td><td>a computer stops training, building and giving orders</td></tr>
+<tr><td><code>battle.status(text)</code></td><td>shows how the match stands in the objective banner until the next call; the last one is shown with the results</td></tr>
+<tr><td><code>battle.close(point)</code>, <code>battle.open(point)</code></td><td>closes one of <code>battle.spots</code>, so that nobody can capture it, or opens it again</td></tr>
+<tr><td><code>battle.give(point, player)</code></td><td>hands one of <code>battle.spots</code> to a player at once, or to nobody with -1</td></tr>
+</tbody></table>
+<p>If such a script fails, resting computers play again, but nothing ends the
+match any more except leaving it.</p>
+<h3>Limits</h3>
+<p>A script sees and does only what is listed above: it has no files, network,
+clock or <code>eval</code>, and cannot load other scripts. One call may take 100,000
+steps. One <code>field</code> puts up to 12 units on the map, a match up to 400, and one
+<code>grant</code> gives up to 10,000 of each resource. A script that goes over a limit
+or fails stops for the rest of the match, with a message that says what was
+wrong and on which line; the match plays on. All limits are in
+<code>crates/scripts/src/limits.rs</code>.</p>
+<p>A mission can have a script too: see Missions.</p>
+
+</section>
+
+</main>
+<footer class="band">
+<p>Made from the data of version 0.16.0. Numbers change as the game is balanced.</p>
+<p>Lettering: Stardos Stencil by Vernon Adams and Barlow Condensed by The Barlow Project Authors, both under the <a href="stencil-licence.txt">SIL Open Font License</a>.</p>
+</footer>
+</body>
+</html>
