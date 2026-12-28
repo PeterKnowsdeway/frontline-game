@@ -115,7 +115,8 @@ variables around it.</p>
 <p>With these a script makes a game mode of its own. <code>data/packs/wave_defence.rhai</code>
 is an example, described in Wave defence, and
 <code>data/packs/attack_and_defend.rhai</code> another: Attack and defend. <code>data/packs/moving_front.rhai</code>
-moves a front line over the map: Moving front line.</p>
+moves a front line over the map: Moving front line. <code>data/packs/set_battle.rhai</code>
+lets everyone buy one army and no more: Set battle.</p>
 <table><thead><tr><th>Call</th><th>Does</th></tr></thead><tbody>
 <tr><td><code>battle.referee()</code></td><td>from now on only the script ends the match: tickets and lost squads no longer count</td></tr>
 <tr><td><code>battle.end(side)</code></td><td>ends the match with team 0 or 1 as the winner</td></tr>
@@ -123,6 +124,8 @@ moves a front line over the map: Moving front line.</p>
 <tr><td><code>battle.status(text)</code></td><td>shows how the match stands in the objective banner until the next call; the last one is shown with the results</td></tr>
 <tr><td><code>battle.close(point)</code>, <code>battle.open(point)</code></td><td>closes one of <code>battle.spots</code>, so that nobody can capture it, or opens it again</td></tr>
 <tr><td><code>battle.give(point, player)</code></td><td>hands one of <code>battle.spots</code> to a player at once, or to nobody with -1</td></tr>
+<tr><td><code>battle.camp(player)</code></td><td>raises all of a player's production buildings at once, finished and paid for</td></tr>
+<tr><td><code>battle.take(player, manpower, munitions, fuel)</code></td><td>takes from a player's bank, down to nothing at most</td></tr>
 </tbody></table>
 <p>If such a script fails, resting computers play again, but nothing ends the
 match any more except leaving it.</p>
@@ -140,7 +143,7 @@ wrong and on which line; the match plays on. All limits are in
 
 </main>
 <footer class="band">
-<p>Made from the data of version 0.16.0. Numbers change as the game is balanced.</p>
+<p>Made from the data of version 0.17.0. Numbers change as the game is balanced.</p>
 <p>Lettering: Stardos Stencil by Vernon Adams and Barlow Condensed by The Barlow Project Authors, both under the <a href="stencil-licence.txt">SIL Open Font License</a>.</p>
 </footer>
 </body>
